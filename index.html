@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Proactive Fall Risk App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4338ca;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --surface: #ffffff;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg);
+            margin: 0; padding: 0;
+            color: #1e293b;
+            -webkit-user-select: none;
+        }
+
+        /* Mobile Header */
+        .app-bar {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .risk-info { font-size: 16px; font-weight: 600; line-height: 1.4; color: #334155; }
+        .points-label { font-size: 12px; color: var(--primary); background: #eef2ff; padding: 2px 8px; border-radius: 6px; font-weight: bold; width: fit-content; }
+
+        /* Modern Toggle Buttons */
+        .toggle-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+        }
+        .tgl-btn {
+            border: none; padding: 12px; border-radius: 10px; font-family: inherit;
+            font-weight: 700; cursor: pointer; transition: 0.2s; background: transparent; color: #64748b;
+        }
+        .tgl-btn.active { background: white; color: var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .tgl-btn.active.yes { color: var(--danger); }
+
+        /* Result Area */
+        #resultView { display: none; margin-top: 20px; animation: fadeInUp 0.5s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .score-banner {
+            border-radius: 20px; padding: 25px; text-align: center; color: white; margin-bottom: 15px;
+        }
+        .score-val { font-size: 56px; font-weight: 800; margin: 0; }
+
+        .intervention-card {
+            background: white; border-radius: 20px; padding: 20px; border: 1px solid #e2e8f0;
+        }
+        .intervention-card h3 { margin: 0 0 12px; font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .intervention-card ul { padding-left: 20px; margin: 0; }
+        .intervention-card li { margin-bottom: 10px; font-size: 15px; color: #475569; }
+
+        /* Fixed Bottom Bar */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: white; padding: 15px 20px 30px;
+            display: grid; grid-template-columns: 1fr 2fr; gap: 12px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            max-width: 500px; margin: auto;
+        }
+
+        .btn {
+            border: none; border-radius: 14px; padding: 15px; font-family: inherit;
+            font-weight: 700; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-reset { background: #f1f5f9; color: #475569; }
+        .btn-analyze { background: var(--primary); color: white; }
+
+        .spacer { height: 120px; } /* Space for bottom nav */
+
+        .bg-no { background: linear-gradient(135deg, #10b981, #059669); }
+        .bg-low { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .bg-high { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    </style>
+</head>
+<body>
+
+    <div class="app-bar">
+        <h1 style="margin:0; font-size: 20px;">Proactive Fall Risk</h1>
+        <span style="font-size: 12px; opacity: 0.8;">เครื่องมือประเมินความปลอดภัยผู้ป่วย</span>
+    </div>
+
+    <div class="container">
+        <div id="questions">
+            <div class="card" data-val="5">
+                <div class="points-label">5 คะแนน</div>
+                <div class="risk-info">1. ระดับความรู้สึกตัว / การรับรู้ลดลง</div>
+                <div class="toggle-box">
+                    <button class="tgl-btn active" onclick="sel(this,0)">No</button>
+                    <button class="tgl-btn" onclick="sel(this,1)">Yes</button>
+                </div>
+            </div>
+            <div class="card" data-val="3">
+                <div class="points-label">3 คะแนน</div>
+                <div class="risk-info">2. ได้รับยาที่มีผลต่อความดัน / ง่วงซึม</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="3">
+                <div class="points-label">3 คะแนน</div>
+                <div class="risk-info">3. กล้ามเนื้ออ่อนแรง / ซีด / อุปกรณ์ช่วยเดิน</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="2">
+                <div class="points-label">2 คะแนน</div>
+                <div class="risk-info">4. อายุ ≥ 60 ปี หรือผู้ป่วยเด็ก</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="2">
+                <div class="points-label">2 คะแนน</div>
+                <div class="risk-info">5. ประวัติชัก / ลื่นล้ม / ตกเตียง (1 ปี)</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="2">
+                <div class="points-label">2 คะแนน</div>
+                <div class="risk-info">6. ประเมินตนเองไม่เหมาะสม / ไม่ร่วมมือ</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="1">
+                <div class="points-label">1 คะแนน</div>
+                <div class="risk-info">7. มีความต้องการช่วยเหลือในการขับถ่าย</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+            <div class="card" data-val="1">
+                <div class="points-label">1 คะแนน</div>
+                <div class="risk-info">8. หลังคลอด 4-6 ชม. / หลังผ่าตัด 24 ชม.</div>
+                <div class="toggle-box"><button class="tgl-btn active" onclick="sel(this,0)">No</button><button class="tgl-btn" onclick="sel(this,1)">Yes</button></div>
+            </div>
+        </div>
+
+        <div id="resultView">
+            <div id="banner" class="score-banner">
+                <p class="score-val" id="resScore">0</p>
+                <b id="resLabel">No Risk</b>
+            </div>
+            <div class="intervention-card">
+                <h3 id="planTitle">แผนการพยาบาล</h3>
+                <ul id="planList"></ul>
+            </div>
+        </div>
+
+        <div class="spacer"></div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="btn btn-reset" onclick="reset()">Reset</button>
+        <button class="btn btn-analyze" onclick="proc()">Analyze Results</button>
+    </div>
+
+<script>
+    const plans = {
+        no: { label: "No Risk", bg: "bg-no", title: "Basic Nursing care", items: ["จัดสภาพแวดล้อมให้ปลอดภัย", "แนะนำการใช้ Call Bell", "จัดของใช้ให้หยิบง่าย", "สวมรองเท้ากระชับ ไม่ลื่น"] },
+        low: { label: "Low Risk", bg: "bg-low", title: "Standard Fall Prevention", items: ["ทำตาม Basic Care ทั้งหมด", "ติดป้าย 'ระวังล้ม' หน้าห้อง", "ยกไม้กั้นเตียงขึ้นเสมอ", "แนะนำการเปลี่ยนท่าทางช้าๆ", "ประเมินความปลอดภัยทุกเวร"] },
+        high: { label: "High Risk", bg: "bg-high", title: "High Risk Prevention", items: ["เฝ้าระวังอย่างใกล้ชิด (Close Obs)", "ช่วยพยุงไปห้องน้ำทุกครั้ง", "ใช้เตียงระดับต่ำหรือแผ่นรองกันกระแทก", "ทบทวนยาเสี่ยงร่วมกับแพทย์", "ใช้อุปกรณ์ช่วยเดินที่เหมาะสม"] }
+    };
+
+    function sel(btn, isYes) {
+        btn.parentElement.querySelectorAll('.tgl-btn').forEach(b => b.classList.remove('active', 'yes'));
+        btn.classList.add('active');
+        if(isYes) btn.classList.add('yes');
+        document.getElementById('resultView').style.display = 'none';
+    }
+
+    function proc() {
+        let s = 0;
+        document.querySelectorAll('.card').forEach(c => {
+            if(c.querySelectorAll('.tgl-btn')[1].classList.contains('active')) s += parseInt(c.dataset.val);
+        });
+        const view = document.getElementById('resultView');
+        const ban = document.getElementById('banner');
+        document.getElementById('resScore').innerText = s;
+        view.style.display = 'block';
+
+        let r = s >= 5 ? plans.high : (s >= 2 ? plans.low : plans.no);
+        ban.className = "score-banner " + r.bg;
+        document.getElementById('resLabel').innerText = r.label;
+        document.getElementById('planTitle').innerText = "แผนการพยาบาล: " + r.title;
+        document.getElementById('planList').innerHTML = r.items.map(i => `<li>${i}</li>`).join('');
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function reset() {
+        if(confirm("ล้างข้อมูล?")) {
+            document.querySelectorAll('.tgl-btn').forEach((b,i) => {
+                b.classList.remove('active','yes');
+                if(i%2==0) b.classList.add('active');
+            });
+            document.getElementById('resultView').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+</body>
+</html>
